@@ -15,17 +15,26 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
-main{min-height:100svh;max-width:480px;margin:auto;display:grid;grid-template-rows:auto minmax(220px,1fr) auto;
+main{min-height:100svh;max-width:480px;margin:auto;display:grid;grid-template-rows:auto minmax(min-content,1fr) auto;
  padding:max(32px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 h1{margin:0;font-size:52px;font-weight:600;line-height:1.05;letter-spacing:-.03em}
 header p{margin:14px 0 0;font-size:18px;line-height:1.45}
-#arm{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;overflow:visible}
-#arm *{vector-effect:non-scaling-stroke}
+#amr{display:flex;flex-direction:column;justify-content:center;padding-block:12px 20px}
+#floor{display:block;width:100%;flex:0 1 auto;max-height:100%;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#floor:focus:not(:focus-visible){outline:none}
+#floor path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .thin{fill:none;stroke:var(--line);stroke-width:1}
-.dash{stroke-dasharray:4 5}
-.part{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
-.pin{fill:var(--ink)}
-.tool{fill:none;stroke:var(--signal);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.shade{fill:var(--line)}
+.side,.top{stroke:var(--ink);stroke-width:1.4}
+.side{fill:#e9edf0}.top{fill:var(--paper)}
+.plate{fill:var(--signal)}
+.leg{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.goal{fill:none;stroke:var(--signal);stroke-width:2}
+.way{fill:none;stroke:var(--signal);stroke-width:2;stroke-dasharray:4 5}
+.drive{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+.drive p{margin:0;color:var(--soft)}
+.drive button{flex:none;min-width:116px;height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-weight:500;cursor:pointer}
+.drive button:disabled{border-color:var(--line);color:var(--soft);cursor:default}
 a,button{font:inherit;color:inherit}
 .save{display:grid;place-items:center;height:58px;border-radius:6px;background:var(--signal);color:var(--ink);font-size:18px;font-weight:600;text-decoration:none}
 .save:active{transform:translateY(1px)}
@@ -45,7 +54,7 @@ dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--in
 @media(min-width:820px){
  main{max-width:1120px;grid-template:1fr auto auto 1fr/360px 1fr;column-gap:72px}
  header{grid-area:2/1}h1{font-size:72px}
- #arm{grid-area:1/2/5/3;height:min(100%,680px);align-self:center;overflow:hidden}
+ #amr{grid-area:1/2/5/3;padding:0}
  nav{grid-area:3/1;margin-top:40px}
 }
 </style>
@@ -56,16 +65,12 @@ dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--in
   <h1>박현우</h1>
   <p>Software Engineer</p>
  </header>
- <svg id="arm" viewBox="0 0 400 300" role="img" aria-label="손가락이나 마우스를 따라 움직이는 로봇 팔 그림">
-  <path class="thin dash" id="reach"/>
-  <path class="thin" d="M0 280H400"/>
-  <path class="part" d="M82 280l12-34h52l12 34z"/>
-  <path class="part" id="l1"/><path class="part" id="l2"/>
-  <path class="tool" id="grip"/>
-  <circle class="part" id="j0" r="16"/><circle class="pin" id="p0" r="4"/>
-  <circle class="part" id="j1" r="13"/><circle class="pin" id="p1" r="3.5"/>
-  <circle class="part" id="j2" r="8"/>
- </svg>
+ <section id="amr" aria-label="AMR 운전해 보기">
+  <svg id="floor" viewBox="0 0 400 236" tabindex="0" role="application" aria-label="물류 바닥 위의 AMR. WASD나 화살표 키로 움직이고 스페이스 키로 짐을 들거나 내려놓습니다">
+   <g id="grid"></g><g id="scene"></g>
+  </svg>
+  <div class="drive"><p id="say">바닥이나 짐을 눌러 운전하세요</p><button id="lift" type="button" disabled>들어 올리기</button></div>
+ </section>
  <nav aria-label="연락처">
   <a class="save" id="save" href="hyeonwoo-park.vcf" type="text/vcard">연락처 저장</a>
   <ul>
@@ -84,49 +89,154 @@ dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--in
 </dialog>
 <script>
 {
- const $=id=>document.getElementById(id), svg=$('arm');
- const B={x:120,y:236}, A=128, C=112, FLOOR=262;
+ const $=id=>document.getElementById(id), svg=$('floor'), N=5, HW=37, HH=18.5;
+ const keys=matchMedia('(hover: hover) and (pointer: fine)').matches;
  const still=matchMedia('(prefers-reduced-motion: reduce)');
- let tip={x:270,y:120}, goal={...tip}, held=0, raf=0;
+ const amr={x:0,y:3,a:0}, racks=[{x:3,y:3,k:'box'},{x:1,y:1,k:'drum'},{x:4,y:0,k:'pair'}];
+ let path=[], load=null, want=0, lift=0, raf=0, last=0, note='', held=[];
 
- // 관절 두 개짜리 팔의 역기구학: 끝점 위치에서 어깨와 팔꿈치 위치를 구한다
- const solve=p=>{
-  let dx=p.x-B.x, dy=Math.min(p.y,FLOOR)-B.y, d=Math.hypot(dx,dy)||1;
-  const r=Math.max(50,Math.min(A+C-2,d)); dx*=r/d; dy*=r/d;
-  const base=Math.atan2(dy,dx), bend=Math.acos((A*A+r*r-C*C)/(2*A*r));
-  const s=base+(dx<0?bend:-bend);
-  return {e:{x:B.x+A*Math.cos(s),y:B.y+A*Math.sin(s)},t:{x:B.x+dx,y:B.y+dy}};
+ // 바닥 좌표(x, y, 높이)를 화면 좌표로 바꾸는 등각 투영
+ const P=(x,y,z=0)=>[200+(x-y)*HW, 62+(x+y)*HH-z];
+ const D=(pts,shut='z')=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+shut;
+ const el=(cls,pts,shut)=>`<path class="${cls}" d="${D(pts,shut)}"/>`;
+ const hull=pts=>{
+  const s=[...pts].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const half=l=>{const h=[];for(const p of l){
+   while(h.length>1){const [a,b]=h.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0)break;h.pop()}
+   h.push(p)}h.pop();return h};
+  return [...half(s),...half(s.reverse())];
  };
- const link=(p,q,a,b)=>{
-  const t=Math.atan2(q.y-p.y,q.x-p.x), nx=-Math.sin(t), ny=Math.cos(t);
-  return `M${p.x+nx*a} ${p.y+ny*a}L${q.x+nx*b} ${q.y+ny*b}L${q.x-nx*b} ${q.y-ny*b}L${p.x-nx*a} ${p.y-ny*a}z`;
+ const turn=(o,pts)=>{const c=Math.cos(o.a||0),s=Math.sin(o.a||0);return pts.map(([u,v])=>[o.x+u*c-v*s,o.y+u*s+v*c])};
+ const rect=(w,h,u=0,v=0)=>[[u-w,v-h],[u+w,v-h],[u+w,v+h],[u-w,v+h]];
+ const round=(r,n=28)=>Array.from({length:n},(_,i)=>[r*Math.cos(i*2*Math.PI/n),r*Math.sin(i*2*Math.PI/n)]);
+ const prism=(o,foot,z0,z1,cls='')=>{
+  const f=turn(o,foot), top=f.map(p=>P(...p,z1));
+  return el('side '+cls,hull([...f.map(p=>P(...p,z0)),...top]))+el('top '+cls,top);
  };
- const put=(id,p)=>{$(id).setAttribute('cx',p.x);$(id).setAttribute('cy',p.y)};
+
+ const grid=()=>{let s='';
+  for(let i=0;i<=N;i++){const k=i-.5;s+=el('thin',[P(k,-.5),P(k,N-.5)],'')+el('thin',[P(-.5,k),P(N-.5,k)],'')}
+  return s};
+ const LEG=[[-.36,-.36],[.36,-.36],[-.36,.36],[.36,.36]];
+ const cargo=(r,z)=>r.k==='box'?prism(r,rect(.27,.27),z,z+27)+el('thin',turn(r,[[-.27,0],[.27,0]]).map(p=>P(...p,z+27)),'')
+  :r.k==='drum'?prism(r,round(.24),z,z+27)
+  :prism(r,rect(.12,.27,-.16),z,z+17)+prism(r,rect(.12,.27,.16),z,z+24);
+
  const draw=()=>{
-  const {e,t}=solve(tip);
-  $('l1').setAttribute('d',link(B,e,12,9)); $('l2').setAttribute('d',link(e,t,9,5));
-  put('j0',B);put('p0',B);put('j1',e);put('p1',e);put('j2',t);
-  const a=Math.atan2(t.y-e.y,t.x-e.x)*180/Math.PI;
-  $('grip').setAttribute('d','M8 0h6M22 -11h-8v22h8');
-  $('grip').setAttribute('transform',`translate(${t.x} ${t.y}) rotate(${a})`);
+  const out=[], me=amr.x+amr.y, up=lift*8;
+  racks.forEach((r,i)=>{
+   const near=Math.max(Math.abs(r.x-amr.x),Math.abs(r.y-amr.y))<.75, mine=load===i, z=mine?up:0, d=r.x+r.y;
+   const g=s=>`<g data-i="${i}">${s}</g>`;
+   if(z)out.push([-9,el('shade',turn(r,rect(.4,.4)).map(p=>P(...p)))]);
+   for(const [x,y] of turn(r,LEG))out.push([near?x+y:d-.01,g(el('leg',[P(x,y,z),P(x,y,z+20)],''))]);
+   out.push([near?Math.max(d,me)+.8:d,g(prism(r,rect(.42,.42),z+20,z+24)+cargo(r,z+24))]);
+  });
+  const nose=turn(amr,[[.3,-.12],[.3,.12]]).map(p=>P(...p,13));
+  out.push([me,prism(amr,[[-.32,-.22],[-.26,-.28],[.26,-.28],[.34,-.16],[.34,.16],[.26,.28],[-.26,.28],[-.32,.22]],3,13)
+   +el('leg',nose,'')+prism(amr,round(.19),13,15+(load===null?0:lift*13),'plate')]);
+  let way='';
+  if(path.length){const e=path.at(-1);
+   way=el('goal',rect(.44,.44).map(([u,v])=>P(e.x+u,e.y+v)))+el('way',[P(amr.x,amr.y),...path.map(c=>P(c.x,c.y))],'')}
+  $('scene').innerHTML=way+out.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
+  const here=under(), busy=path.length>0||lift!==want;
+  $('lift').textContent=want?'내려놓기':'들어 올리기';
+  $('lift').disabled=busy||(load===null&&here<0);
+  const say=note||(lift!==want?(want?'들어 올리는 중':'내려놓는 중'):path.length?'이동 중':load!==null?'옮길 자리를 누르세요':here>=0?(keys?'스페이스 키로 들어 올리세요':'짐 아래에 도착했어요'):keys?'WASD나 화살표 키로 운전하세요':'바닥이나 짐을 눌러 운전하세요');
+  if($('say').textContent!==say)$('say').textContent=say;
  };
- const R=A+C;
- $('reach').setAttribute('d',`M${B.x-R} ${B.y}A${R} ${R} 0 0 1 ${B.x+R} ${B.y}`);
 
+ const at=(x,y)=>racks.findIndex(r=>r.x===x&&r.y===y);
+ const under=()=>path.length?-1:at(amr.x,amr.y);
+
+ // 빈 차는 짐 밑으로 지나가고, 짐을 실으면 다른 짐을 피해 돌아간다
+ const go=(x,y)=>{
+  note='';
+  if(x<0||y<0||x>=N||y>=N)return;
+  const on=Number.isInteger(amr.x)&&Number.isInteger(amr.y), from=on||!path.length?{x:amr.x,y:amr.y}:path[0];
+  const shut=(a,b)=>load!==null&&at(a,b)>=0&&at(a,b)!==load;
+  if(shut(x,y)){note='그 자리에는 다른 짐이 있어요';wake();return}
+  const seen=new Map([[from.x+','+from.y,null]]), q=[from];
+  while(q.length){
+   const c=q.shift();
+   if(c.x===x&&c.y===y){
+    const way=[];for(let p=c;p;p=seen.get(p.x+','+p.y))way.unshift(p);
+    path=on||!path.length?way.slice(1):way;wake();return;
+   }
+   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const n={x:c.x+u,y:c.y+v},k=n.x+','+n.y;
+    if(n.x<0||n.y<0||n.x>=N||n.y>=N||seen.has(k)||shut(n.x,n.y))continue;
+    seen.set(k,c);q.push(n);
+   }
+  }
+  note='다른 짐에 길이 막혀 있어요';wake();
+ };
+ const toggle=()=>{
+  if(path.length||lift!==want)return;
+  note='';
+  if(load!==null)want=0;
+  else{const i=under();if(i<0)return;load=i;racks[i].a=amr.a;want=1}
+  wake();
+ };
+
+ const step=dt=>{
+  if(lift!==want){
+   lift=want>lift?Math.min(want,lift+dt/.5):Math.max(want,lift-dt/.5);
+   if(lift===0)load=null;
+  }else if(path.length){
+   const c=path[0],dx=c.x-amr.x,dy=c.y-amr.y,d=Math.abs(dx)+Math.abs(dy);
+   if(d<1e-6)path.shift();
+   else{
+    const t=Math.atan2(dy,dx)-amr.a,da=Math.atan2(Math.sin(t),Math.cos(t)),spin=dt*7,run=dt*2.8;
+    if(Math.abs(da)>1e-3)amr.a+=Math.abs(da)<=spin?da:Math.sign(da)*spin;
+    else if(d<=run){amr.x=c.x;amr.y=c.y;path.shift()}
+    else{amr.x+=dx/d*run;amr.y+=dy/d*run}
+   }
+   if(load!==null)Object.assign(racks[load],{x:amr.x,y:amr.y,a:amr.a});
+  }
+  return lift!==want||path.length>0;
+ };
+
+ // 처음 한 번만 시범을 보이고, 누르는 순간 멈춰 조작을 넘긴다
+ let demo=still.matches?[]:[()=>go(3,3),toggle,()=>go(2,4),toggle];
  const tick=now=>{
-  if(!still.matches&&now>held){const s=now/1000;goal={x:262+62*Math.cos(s*.55),y:128+58*Math.sin(s*.83)}}
-  tip.x+=(goal.x-tip.x)*.09; tip.y+=(goal.y-tip.y)*.09; draw();
-  const moving=Math.hypot(goal.x-tip.x,goal.y-tip.y)>.2;
-  raf=(!still.matches||moving)?requestAnimationFrame(tick):0;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  let on;
+  if(still.matches){let n=0;do on=step(.05);while(on&&n++<2000)}else on=step(dt);
+  if(!on&&held.length){nudge(held[0]);on=path.length>0}
+  if(!on&&demo.length){demo.shift()();on=true}
+  draw();
+  raf=on?requestAnimationFrame(tick):0;
  };
- const wake=()=>{raf=raf||requestAnimationFrame(tick)};
- const follow=ev=>{
+ const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+ const take=()=>{demo=[];$('say').setAttribute('aria-live','polite')};
+
+ svg.addEventListener('click',ev=>{
+  take();
+  const hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-i]');
+  if(hit){const i=+hit.dataset.i;if(i===load||(load===null&&i===under()))toggle();else go(racks[i].x,racks[i].y);return}
   const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
-  goal={x:p.x,y:p.y}; held=performance.now()+1800; wake();
- };
- svg.addEventListener('pointerdown',follow); svg.addEventListener('pointermove',follow);
- still.addEventListener('change',wake);
- draw(); wake();
+  const a=(p.x-200)/HW,b=(p.y-62)/HH;
+  go(Math.round((a+b)/2),Math.round((b-a)/2));
+ });
+ // 한글 입력 상태에서도 되도록 글자가 아니라 키 위치로 읽는다
+ const KEY={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1],KeyD:[1,0],KeyA:[-1,0],KeyS:[0,1],KeyW:[0,-1]};
+ const nudge=code=>{const c=path[0]||amr;go(c.x+KEY[code][0],c.y+KEY[code][1])};
+ addEventListener('keydown',ev=>{
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||$('qr').open)return;
+  if(KEY[ev.code]){
+   ev.preventDefault();if(ev.repeat)return;
+   take();held=[ev.code,...held.filter(c=>c!==ev.code)];nudge(ev.code);
+  }else if((ev.code==='Space'||ev.code==='Enter')&&(ev.target===svg||ev.target===document.body)){
+   ev.preventDefault();if(ev.repeat)return;
+   take();toggle();
+  }
+ });
+ addEventListener('keyup',ev=>{held=held.filter(c=>c!==ev.code)});
+ addEventListener('blur',()=>{held=[]});
+ $('lift').addEventListener('click',()=>{take();toggle()});
+ $('grid').innerHTML=grid();
+ draw();
+ if(demo.length)setTimeout(wake,700);
 
  $('open').addEventListener('click',()=>$('qr').showModal());
  $('close').addEventListener('click',()=>$('qr').close());
