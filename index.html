@@ -40,8 +40,8 @@ header p{margin:14px 0 0;font-size:18px;line-height:1.45}
 .side{fill:#e9edf0}.top{fill:var(--paper)}
 .plate{fill:var(--signal)}
 .leg{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
-.goal{fill:none;stroke:var(--signal);stroke-width:2}
-.way{fill:none;stroke:var(--signal);stroke-width:2;stroke-dasharray:4 5}
+.goal{fill:none;stroke:var(--signal);stroke-width:2.5}
+.way{fill:none;stroke:var(--signal);stroke-width:3;stroke-dasharray:6 5}
 .drive{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
 .drive p{margin:0;color:var(--soft)}
 .drive button{flex:none;min-width:116px;height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-weight:500;cursor:pointer}
@@ -147,7 +147,7 @@ dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--in
   out.push([me,prism(amr,[[-.32,-.22],[-.26,-.28],[.26,-.28],[.34,-.16],[.34,.16],[.26,.28],[-.26,.28],[-.32,.22]],3,13)
    +el('leg',nose,'')+prism(amr,round(.19),13,15+(load===null?0:lift*13),'plate')]);
   let way='';
-  if(path.length){const e=path.at(-1);
+  if(path.length){const e=path[path.length-1];
    way=el('goal',rect(.44,.44).map(([u,v])=>P(e.x+u,e.y+v)))+el('way',[P(amr.x,amr.y),...path.map(c=>P(c.x,c.y))],'')}
   $('scene').innerHTML=way+out.sort((a,b)=>a[0]-b[0]).map(o=>o[1]).join('');
   const here=under(), busy=path.length>0||lift!==want;
@@ -208,12 +208,12 @@ dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--in
   return lift!==want||path.length>0;
  };
 
+ // 동작 줄이기 설정에서는 시범만 끈다. 직접 누른 이동은 경로와 함께 그대로 보여준다
  // 처음 한 번만 시범을 보이고, 누르는 순간 멈춰 조작을 넘긴다
  let demo=still.matches?[]:[()=>go(3,3),toggle,()=>go(2,4),toggle];
  const tick=now=>{
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  let on;
-  if(still.matches){let n=0;do on=step(.05);while(on&&n++<2000)}else on=step(dt);
+  let on=step(dt);
   if(!on&&held.length){nudge(held[0]);on=path.length>0}
   if(!on&&demo.length){demo.shift()();on=true}
   draw();
