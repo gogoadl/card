@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>박현우 명함</title>
+<meta name="description" content="박현우, Software Engineer">
+<meta property="og:title" content="박현우">
+<meta property="og:description" content="Software Engineer">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#17212b;--soft:#5a6672;--line:#cfd6dc;--signal:#ff5b1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{min-height:100svh;max-width:480px;margin:auto;display:grid;grid-template-rows:auto minmax(220px,1fr) auto;
+ padding:max(32px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+h1{margin:0;font-size:52px;font-weight:600;line-height:1.05;letter-spacing:-.03em}
+header p{margin:14px 0 0;font-size:18px;line-height:1.45}
+#arm{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;overflow:visible}
+#arm *{vector-effect:non-scaling-stroke}
+.thin{fill:none;stroke:var(--line);stroke-width:1}
+.dash{stroke-dasharray:4 5}
+.part{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.pin{fill:var(--ink)}
+.tool{fill:none;stroke:var(--signal);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+a,button{font:inherit;color:inherit}
+.save{display:grid;place-items:center;height:58px;border-radius:6px;background:var(--signal);color:var(--ink);font-size:18px;font-weight:600;text-decoration:none}
+.save:active{transform:translateY(1px)}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li a,li button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0;border:0;border-bottom:1px solid var(--line);background:none;text-decoration:none;text-align:left;cursor:pointer}
+li:last-child>*{border-bottom:0}
+li b{font-weight:500}
+li span{color:var(--soft)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+@media(hover:hover){li a:hover span,li button:hover span{color:var(--ink)}}
+dialog{width:min(400px,calc(100vw - 32px));padding:24px;border:0;border-radius:10px;background:var(--paper);color:var(--ink);text-align:center}
+dialog::backdrop{background:rgb(23 33 43/.72)}
+dialog svg{display:block;width:100%;height:auto}
+dialog h2{margin:0;font-size:24px;font-weight:600;line-height:1.2}
+dialog p{margin:6px 0 12px;color:var(--soft)}
+dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-weight:500;cursor:pointer}
+@media(min-width:820px){
+ main{max-width:1120px;grid-template:1fr auto auto 1fr/360px 1fr;column-gap:72px}
+ header{grid-area:2/1}h1{font-size:72px}
+ #arm{grid-area:1/2/5/3;height:min(100%,680px);align-self:center;overflow:hidden}
+ nav{grid-area:3/1;margin-top:40px}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>박현우</h1>
+  <p>Software Engineer</p>
+ </header>
+ <svg id="arm" viewBox="0 0 400 300" role="img" aria-label="손가락이나 마우스를 따라 움직이는 로봇 팔 그림">
+  <path class="thin dash" id="reach"/>
+  <path class="thin" d="M0 280H400"/>
+  <path class="part" d="M82 280l12-34h52l12 34z"/>
+  <path class="part" id="l1"/><path class="part" id="l2"/>
+  <path class="tool" id="grip"/>
+  <circle class="part" id="j0" r="16"/><circle class="pin" id="p0" r="4"/>
+  <circle class="part" id="j1" r="13"/><circle class="pin" id="p1" r="3.5"/>
+  <circle class="part" id="j2" r="8"/>
+ </svg>
+ <nav aria-label="연락처">
+  <a class="save" id="save" href="hyeonwoo-park.vcf" type="text/vcard">연락처 저장</a>
+  <ul>
+   <li><a href="tel:+821077517236"><b>전화</b><span>010-7751-7236</span></a></li>
+   <li><a href="https://github.com/gogoadl" target="_blank" rel="noopener"><b>GitHub</b><span>gogoadl</span></a></li>
+   <li><a href="https://www.linkedin.com/in/hyeonwoo-park-7b38a2248/" target="_blank" rel="noopener"><b>LinkedIn</b><span>Hyeonwoo Park</span></a></li>
+   <li><button id="open" type="button"><b>QR 보기</b><span>상대방 카메라로 찍기</span></button></li>
+  </ul>
+ </nav>
+</main>
+<dialog id="qr" aria-labelledby="qt">
+ <h2 id="qt">박현우</h2>
+ <p>카메라로 찍으면 명함이 열려요</p>
+ <svg viewBox="-4 -4 39 39" role="img" aria-label="명함 주소 QR 코드" shape-rendering="crispEdges"><path fill="#17212b" d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM19 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM29 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM29 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM28 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM1 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM29 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM1 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM1 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM7 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM28 26h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM1 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM28 29h1v1h-1z"/></svg>
+ <button id="close" type="button">닫기</button>
+</dialog>
+<script>
+{
+ const $=id=>document.getElementById(id), svg=$('arm');
+ const B={x:120,y:236}, A=128, C=112, FLOOR=262;
+ const still=matchMedia('(prefers-reduced-motion: reduce)');
+ let tip={x:270,y:120}, goal={...tip}, held=0, raf=0;
+
+ // 관절 두 개짜리 팔의 역기구학: 끝점 위치에서 어깨와 팔꿈치 위치를 구한다
+ const solve=p=>{
+  let dx=p.x-B.x, dy=Math.min(p.y,FLOOR)-B.y, d=Math.hypot(dx,dy)||1;
+  const r=Math.max(50,Math.min(A+C-2,d)); dx*=r/d; dy*=r/d;
+  const base=Math.atan2(dy,dx), bend=Math.acos((A*A+r*r-C*C)/(2*A*r));
+  const s=base+(dx<0?bend:-bend);
+  return {e:{x:B.x+A*Math.cos(s),y:B.y+A*Math.sin(s)},t:{x:B.x+dx,y:B.y+dy}};
+ };
+ const link=(p,q,a,b)=>{
+  const t=Math.atan2(q.y-p.y,q.x-p.x), nx=-Math.sin(t), ny=Math.cos(t);
+  return `M${p.x+nx*a} ${p.y+ny*a}L${q.x+nx*b} ${q.y+ny*b}L${q.x-nx*b} ${q.y-ny*b}L${p.x-nx*a} ${p.y-ny*a}z`;
+ };
+ const put=(id,p)=>{$(id).setAttribute('cx',p.x);$(id).setAttribute('cy',p.y)};
+ const draw=()=>{
+  const {e,t}=solve(tip);
+  $('l1').setAttribute('d',link(B,e,12,9)); $('l2').setAttribute('d',link(e,t,9,5));
+  put('j0',B);put('p0',B);put('j1',e);put('p1',e);put('j2',t);
+  const a=Math.atan2(t.y-e.y,t.x-e.x)*180/Math.PI;
+  $('grip').setAttribute('d','M8 0h6M22 -11h-8v22h8');
+  $('grip').setAttribute('transform',`translate(${t.x} ${t.y}) rotate(${a})`);
+ };
+ const R=A+C;
+ $('reach').setAttribute('d',`M${B.x-R} ${B.y}A${R} ${R} 0 0 1 ${B.x+R} ${B.y}`);
+
+ const tick=now=>{
+  if(!still.matches&&now>held){const s=now/1000;goal={x:262+62*Math.cos(s*.55),y:128+58*Math.sin(s*.83)}}
+  tip.x+=(goal.x-tip.x)*.09; tip.y+=(goal.y-tip.y)*.09; draw();
+  const moving=Math.hypot(goal.x-tip.x,goal.y-tip.y)>.2;
+  raf=(!still.matches||moving)?requestAnimationFrame(tick):0;
+ };
+ const wake=()=>{raf=raf||requestAnimationFrame(tick)};
+ const follow=ev=>{
+  const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  goal={x:p.x,y:p.y}; held=performance.now()+1800; wake();
+ };
+ svg.addEventListener('pointerdown',follow); svg.addEventListener('pointermove',follow);
+ still.addEventListener('change',wake);
+ draw(); wake();
+
+ $('open').addEventListener('click',()=>$('qr').showModal());
+ $('close').addEventListener('click',()=>$('qr').close());
+ $('qr').addEventListener('click',ev=>{if(ev.target===$('qr'))$('qr').close()});
+}
+</script>
+</body>
+</html>
