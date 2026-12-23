@@ -240,6 +240,8 @@ dialog button{width:100%;height:50px;margin-top:12px;border:1.5px solid var(--in
  });
  addEventListener('keyup',ev=>{held=held.filter(c=>c!==ev.code)});
  addEventListener('blur',()=>{held=[]});
+ // 마우스나 손가락으로 누를 때는 포커스를 주지 않는다. 남은 포커스가 있으면 다음 키 입력에 테두리가 생긴다
+ for(const e of [svg,$('lift')])e.addEventListener('mousedown',ev=>{ev.preventDefault();document.activeElement?.blur()});
  $('lift').addEventListener('click',()=>{take();toggle()});
  $('grid').innerHTML=grid();
  draw();
